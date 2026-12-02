@@ -11,6 +11,12 @@
           (set-password! "service" "user" (bytes 0 255 42) #:keyring a)
           (check-equal? (get-password "service" "user" #:keyring a) (bytes 0 255 42))
           (check-false (get-password "service" "user" #:keyring b))
+          (check-false (get-password "Service" "user" #:keyring a))
+          (check-false (get-password "service" "User" #:keyring a))
+          (check-false (get-password "service" "user" #:keyring
+                                     (wc:make-keyring #:namespace (string-upcase ns))))
+          (check-exn exn:fail? (lambda () (set-password! "service" "user" (make-bytes 2561) #:keyring a)))
+          (check-equal? (get-password "service" "user" #:keyring a) (bytes 0 255 42))
           (set-password! "service" "user" #"replacement" #:keyring a)
           (check-equal? (get-password "service" "user" #:keyring a) #"replacement")
           (delete-password! "service" "user" #:keyring a)
