@@ -1,26 +1,38 @@
 # keyring-wincred
 
-**English** · [中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
 
-A planned Racket backend for Windows Credential Manager, built to fit the
-existing [Racket keyring] interface. This repository records the scope.
-A runnable package is pending.
+Windows Credential Manager backend for Racket's [keyring](https://github.com/samdphillips/racket-keyring) interface. Native Win32 FFI; no external executable.
 
-## Scope
+## Status
 
-The first implementation covers per-user credential read, write and delete,
-application namespaces and clear errors for unavailable or denied access.
-[Booklight] and [PodLens] are the first adoption candidates. Their existing
-DPAPI-backed stores stay readable through product-owned migration paths.
+Implementation preview on the development branch. Not yet published to the package catalog. Initial CI passed; updated security tests and product migration qualification remain pending.
 
-Existing keyring backends cover macOS Keychain and Linux Secret Service.
-Account recovery, cloud secret hosting, signing-key custody and migration UI
-belong to the calling application.
+## Install from source
 
-## License
+Clone this repository, enter its root, and run:
 
-[MIT](LICENSE)
+```sh
+raco pkg install --auto --name keyring-wincred --link "$PWD"
+raco test -p keyring-wincred
+```
 
-[Racket keyring]: https://github.com/samdphillips/racket-keyring
-[Booklight]: https://github.com/turlamai/booklight/blob/main/racket/booklight/secure-store.rkt
-[PodLens]: https://github.com/turlamai/podlens/blob/main/racket/core/secrets.rkt
+Use an absolute repository path on Windows PowerShell (e.g. `"$($PWD.Path)"`).
+
+## Usage
+
+```racket
+(require keyring (prefix-in win: keyring/backend/wincred))
+(define kr (win:make-keyring #:namespace "example"))
+(set-password! "service" "account" #"synthetic" #:keyring kr)
+(get-password "service" "account" #:keyring kr)
+(delete-password! "service" "account" #:keyring kr)
+```
+
+Only Windows supports credential operations. Missing entries return #f; deletion is idempotent. Other native errors raise keyring backend errors. Credentials are binary, up to 2560 bytes. Namespace, service and account are encoded independently to preserve case-sensitive identity on Windows. Namespace separation is not an OS access-control boundary between processes running as the same user.
+
+Legacy DPAPI migration is owned by Booklight and PodLens; do not remove old credentials before verified read-back and rollback testing.
+
+[API notes](docs/api.md) · [Implementation tracker](https://github.com/turlamai/keyring-wincred/issues/1)
+
+MIT — see LICENSE.
