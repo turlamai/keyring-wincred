@@ -23,18 +23,20 @@
         (error 'wincred "invalid target encoding"))
       encoded)
     (lambda () (bytes-close-converter cv))))
+(define (hex-field s)
+  (define digits "0123456789abcdef")
+  (define b (string->bytes/utf-8 s))
+  (list->string
+   (for*/list ([v (in-bytes b)] [shift (in-list '(4 0))])
+     (string-ref digits (bitwise-and #xf (arithmetic-shift v (- shift)))))))
 (define (target ns service user)
-  ;; Length prefixes prevent collisions even if fields contain separators.
-  (define s (string-append "racket-keyring:"
-               (apply string-append
-                 (for/list ([v (in-list (list ns service user))])
-                   (format "~a:~a" (string-length v) v)))))
-  (when (regexp-match? #rx"\u0000" s)
-    (error 'wincred "NUL in credential target"))
-  (define b (wide s))
-  (when (> (bytes-length b) 65536)
+  ;; Windows generic target names are case-insensitive. Encode UTF-8
+  ;; bytes as lowercase hex to preserve case and field boundaries.
+  (define s (string-append "racket-keyring:v1:"
+                           (string-join (map hex-field (list ns service user)) ":")))
+  (when (> (string-length s) 32767)
     (error 'wincred "credential target too long"))
-  b)
+  (wide s))
 (struct wincred (namespace read write delete free)
   #:property prop:keyring
   (vector
