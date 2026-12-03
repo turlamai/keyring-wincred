@@ -1,23 +1,38 @@
 # keyring-wincred
 
-[English](README.md) · **中文**
+[English](README.md) · **简体中文**
 
-计划中的 Windows Credential Manager 后端，接入现有 [Racket keyring]
-接口。此仓库先记录范围，可运行的包待开发。
+适配 Racket [keyring](https://github.com/samdphillips/racket-keyring) 接口的 Windows Credential Manager 后端。直接使用 Win32 FFI，不依赖外部可执行程序。
 
-## 范围
+## 状态
 
-首版支持当前用户凭据的读取、写入和删除、应用命名空间，以及存储不可用或访问被拒
-时的明确错误。[Booklight] 和 [PodLens] 是首批接入候选。两者现有的
-DPAPI 凭据由各产品自己的迁移流程继续读取。
+开发分支已有初版实现，尚未发布至软件包目录。初版 CI 已通过，新增安全测试和产品迁移仍待验收。
 
-macOS Keychain 和 Linux Secret Service 沿用 keyring 现有后端。账号恢复、
-云端密钥服务、签名密钥托管和迁移界面由调用方负责。
+## 从源码安装
 
-## 许可证
+克隆仓库并进入根目录：
 
-[MIT](LICENSE)
+```sh
+raco pkg install --auto --name keyring-wincred --link "$PWD"
+raco test -p keyring-wincred
+```
 
-[Racket keyring]: https://github.com/samdphillips/racket-keyring
-[Booklight]: https://github.com/turlamai/booklight/blob/main/racket/booklight/secure-store.rkt
-[PodLens]: https://github.com/turlamai/podlens/blob/main/racket/core/secrets.rkt
+Windows PowerShell 下使用仓库绝对路径，例如 `"$($PWD.Path)"`。
+
+## 使用
+
+```racket
+(require keyring (prefix-in win: keyring/backend/wincred))
+(define kr (win:make-keyring #:namespace "example"))
+(set-password! "service" "account" #"synthetic" #:keyring kr)
+(get-password "service" "account" #:keyring kr)
+(delete-password! "service" "account" #:keyring kr)
+```
+
+仅 Windows 支持凭据操作。不存在的凭据返回 #f，删除操作幂等，其他原生错误抛出 keyring 后端异常。支持最多 2560 字节的二进制凭据。命名空间、服务名和账户分别编码以保留大小写差异；命名空间并不是同一 Windows 用户下进程间的操作系统访问控制边界。
+
+Booklight 和 PodLens 自行负责旧 DPAPI 凭据迁移；在读回验证和回滚测试通过前不得删除旧凭据。
+
+[API 说明](docs/api.md) · [实施任务](https://github.com/turlamai/keyring-wincred/issues/1)
+
+MIT，详见 LICENSE。

@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Bogdanp/setup-racket@v1.14
+        with:
+          version: '9.0'
+      - run: raco pkg install --auto --name keyring-wincred --link "${{ github.workspace }}"
+      - run: raco test -p keyring-wincred
+      - run: raco setup --check-pkg-deps --pkgs keyring-wincred
