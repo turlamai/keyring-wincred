@@ -1,5 +1,8 @@
 #lang info
+(define name "keyring-wincred")
 (define collection "keyring")
+(define pkg-desc "Windows Credential Manager backend for the keyring library (native Win32 FFI)")
+(define pkg-authors '(turlamai))
 (define deps '("base" "keyring-lib"))
 (define build-deps '("rackunit-lib" "scribble-lib" "racket-doc"))
 (define version "0.1")
