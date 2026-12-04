@@ -6,11 +6,13 @@
 
 ## 状态
 
-开发分支已有初版实现，尚未发布至软件包目录。初版 CI 已通过，新增安全测试和产品迁移仍待验收。
+开发预览版，已发布至 [Racket 软件包目录](https://pkgs.racket-lang.org/)。初版 CI 已通过，新增安全测试和产品迁移仍待验收。
 
-## 从源码安装
+## 安装
 
-克隆仓库并进入根目录：
+从包目录安装：`raco pkg install keyring-wincred`。
+
+从源码安装，克隆仓库并进入根目录：
 
 ```sh
 raco pkg install --auto --name keyring-wincred --link "$PWD"

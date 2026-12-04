@@ -6,11 +6,15 @@ Windows Credential Manager backend for Racket's [keyring](https://github.com/sam
 
 ## Status
 
-Implementation preview on the development branch. Not yet published to the package catalog. Initial CI passed; updated security tests and product migration qualification remain pending.
+Implementation preview, published in the [Racket package
+catalog](https://pkgs.racket-lang.org/). Initial CI passed; updated security
+tests and product migration qualification remain pending.
 
-## Install from source
+## Install
 
-Clone this repository, enter its root, and run:
+From the catalog: `raco pkg install keyring-wincred`.
+
+From source, clone this repository, enter its root, and run:
 
 ```sh
 raco pkg install --auto --name keyring-wincred --link "$PWD"
