@@ -23,4 +23,9 @@
           (check-false (get-password "service" "user" #:keyring a)))
         (lambda () (delete-password! "service" "user" #:keyring a)
                    (delete-password! "service" "user" #:keyring b))))
-    (check-exn keyring-backend-load-error? (lambda () (wc:make-keyring))))
+    (let ()
+      ;; The upstream keyring error constructor logs expected failures.
+      ;; Route only this deliberate negative test to a private logger,
+      ;; leaving production diagnostics and Windows acceptance unchanged.
+      (parameterize ([current-logger (make-logger 'wincred-negative-test)])
+        (check-exn keyring-backend-load-error? (lambda () (wc:make-keyring))))))
