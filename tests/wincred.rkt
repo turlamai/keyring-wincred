@@ -1,4 +1,9 @@
 #lang racket/base
+(module+ test
+  (module config info
+    ;; Catalog runs raco test --drdr. Permit exactly the diagnostic
+    ;; emitted by the expected non-Windows constructor exception.
+    (define ignore-stderr #rx"^keyring: make-keyring: Windows required;\r?\n  backend: wincred\r?\n  error-category: backend-load-error\r?\n$"))
 (require rackunit keyring (prefix-in wc: "../backend/wincred.rkt"))
 (if (eq? (system-type 'os) 'windows)
     (let* ([ns (format "ci-~a-~a" (current-inexact-milliseconds) (random 1000000))]
@@ -23,9 +28,5 @@
           (check-false (get-password "service" "user" #:keyring a)))
         (lambda () (delete-password! "service" "user" #:keyring a)
                    (delete-password! "service" "user" #:keyring b))))
-    (let ()
-      ;; The upstream keyring error constructor logs expected failures.
-      ;; Route only this deliberate negative test to a private logger,
-      ;; leaving production diagnostics and Windows acceptance unchanged.
-      (parameterize ([current-logger (make-logger 'wincred-negative-test)])
-        (check-exn keyring-backend-load-error? (lambda () (wc:make-keyring))))))
+    (check-exn keyring-backend-load-error? (lambda () (wc:make-keyring))))
+)
