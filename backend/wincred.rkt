@@ -87,7 +87,7 @@
                                 "Windows Credential Manager API unavailable" 'wincred))])
     (define lib (ffi-lib "Advapi32"))
     (wincred namespace
-      (get-ffi-obj "CredReadW" lib (_fun #:abi 'stdcall #:save-errno 'windows _bytes _uint32 _uint32 _pointer -> _int))
-      (get-ffi-obj "CredWriteW" lib (_fun #:abi 'stdcall #:save-errno 'windows _credential-pointer _uint32 -> _int))
-      (get-ffi-obj "CredDeleteW" lib (_fun #:abi 'stdcall #:save-errno 'windows _bytes _uint32 _uint32 -> _int))
-      (get-ffi-obj "CredFree" lib (_fun #:abi 'stdcall _pointer -> _void)))))
+      (get-ffi-obj "CredReadW" lib (_fun #:save-errno 'windows _bytes _uint32 _uint32 _pointer -> _int))
+      (get-ffi-obj "CredWriteW" lib (_fun #:save-errno 'windows _credential-pointer _uint32 -> _int))
+      (get-ffi-obj "CredDeleteW" lib (_fun #:save-errno 'windows _bytes _uint32 _uint32 -> _int))
+      (get-ffi-obj "CredFree" lib (_fun _pointer -> _void)))))

@@ -6,13 +6,17 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
+        racket: ['9.0', '9.3']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: Bogdanp/setup-racket@v1.14
         with:
-          version: '9.0'
+          version: ${{ matrix.racket }}
+          architecture: x64
+          variant: CS
       - run: raco pkg install --auto --name keyring-wincred --link "${{ github.workspace }}"
+      - run: raco make backend/wincred.rkt
       - run: raco test -p keyring-wincred
       - name: Reproduce Catalog strict stderr test
         if: runner.os == 'Linux'
